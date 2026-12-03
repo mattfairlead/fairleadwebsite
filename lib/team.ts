@@ -88,3 +88,21 @@ export function mapHubMember(row: HubTeamRow): TeamMember {
 export function sortHubRows<T extends Pick<HubTeamRow, "sort_order" | "id">>(rows: T[]): T[] {
   return [...rows].sort((a, b) => a.sort_order - b.sort_order || a.id - b.id);
 }
+
+/** "Mary Day" → "Day"; trailing generational tokens are skipped ("Bob Smith Jr." → "Smith"). */
+function lastName(name: string): string {
+  const parts = name.trim().split(/\s+/).filter((p) => !/^(jr|sr|ii|iii|iv)\.?$/i.test(p));
+  return parts[parts.length - 1] ?? "";
+}
+
+/**
+ * The operators read alphabetically by last name, then first name, so a new
+ * hub card lands in place instead of at the end of its sort_order. Partners
+ * keep the hub's hand-set order.
+ */
+export function byLastName<T extends Pick<TeamMember, "name">>(a: T, b: T): number {
+  return (
+    lastName(a.name).localeCompare(lastName(b.name), "en", { sensitivity: "base" }) ||
+    a.name.localeCompare(b.name, "en", { sensitivity: "base" })
+  );
+}
