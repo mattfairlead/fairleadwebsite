@@ -5,6 +5,7 @@ import SectionHead from "@/components/SectionHead";
 import HairlineFrame from "@/components/HairlineFrame";
 import TeamCell from "@/components/TeamCell";
 import { getTeam } from "@/lib/data";
+import { byLastName } from "@/lib/team";
 import { pageMetadata, personJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata(
@@ -42,13 +43,14 @@ function CellRule({ index, count, cols }: { index: number; count: number; cols: 
  * first section clears the fixed header itself (same offset PageIntro
  * uses). Partners featured 2×2 with the portrait beside the text; the rest
  * of the roster as a hairline grid of circular portraits. Who
- * appears, in what order, with which title, bio and headshot is decided in
- * the hub's Team module — one checkbox per card.
+ * appears, with which title, bio and headshot is decided in the hub's Team
+ * module — one checkbox per card. Partners follow the hub's order; the
+ * operators are sorted by last name here.
  */
 export default async function TeamPage() {
   const team = await getTeam();
   const partners = team.filter((m) => m.group === "partner");
-  const rest = team.filter((m) => m.group === "team");
+  const rest = team.filter((m) => m.group === "team").sort(byLastName);
 
   return (
     <>
